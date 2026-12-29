@@ -21,6 +21,7 @@
  */
 
 #include <assert.h>
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 #include <strings.h>
@@ -457,11 +458,16 @@ char *strchrnul (const char *s, int c_in)
 #include "utils/utsname.h"
 
 int uname(struct utsname *buf) {
+#ifdef __MORPHOS__
+	strcpy(buf->sysname,"MorphOS");
+	strcpy(buf->machine,"ppc");
+#else
 	strcpy(buf->sysname,"windows");
+	strcpy(buf->machine,"pc");
+#endif
 	strcpy(buf->nodename,"nodename");
 	strcpy(buf->release,"release");
 	strcpy(buf->version,"version");
-	strcpy(buf->machine,"pc");
 
 	return 0;
 }

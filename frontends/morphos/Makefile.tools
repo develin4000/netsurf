@@ -1,0 +1,17 @@
+# -*- mode: makefile-gmake -*-
+##
+## morphos target tool setup
+##
+
+ifeq ($(HOST),MorphOS)
+  # building on MorphOS itself
+  CC := gcc
+  CXX := g++
+else
+  CC := ppc-morphos-gcc-11
+  CXX := ppc-morphos-g++-11
+  STRIP := ppc-morphos-strip
+endif
+
+GCCSDK_INSTALL_ENV ?= /opt/netsurf/ppc-morphos/env
+PKG_CONFIG := PKG_CONFIG_LIBDIR="$(GCCSDK_INSTALL_ENV)/lib/pkgconfig" pkg-config

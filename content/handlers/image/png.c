@@ -21,6 +21,17 @@
 #include <stdbool.h>
 #include <string.h>
 #include <stdlib.h>
+#ifdef __MORPHOS__
+/* MorphOS png.library stores a jmp_buf59, which must only be used with the
+ * matching setjmp59()/longjmp59() pair.
+ */
+#include <setjmp.h>
+#define PNG_SKIP_SETJMP_CHECK
+#undef setjmp
+#undef longjmp
+#define setjmp(env) setjmp59(env)
+#define longjmp(env, val) longjmp59(env, val)
+#endif
 #include <png.h>
 
 #include "netsurf/inttypes.h"

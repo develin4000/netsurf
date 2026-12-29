@@ -125,6 +125,10 @@ netsurf_render_log(void *_ctx,
 
 	/* Log entries aren't newline terminated add one for clarity */
 	fputc('\n', logfile);
+#ifdef __MORPHOS__
+	/* a crash does not flush files, and that is when the log matters */
+	fflush(logfile);
+#endif
 }
 
 /* exported interface documented in utils/log.h */

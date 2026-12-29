@@ -1,0 +1,28 @@
+# ----------------------------------------------------------------------------
+# MorphOS-specific options
+# ----------------------------------------------------------------------------
+
+# iconv is provided by iconv.library, opened by libauto; no -liconv required
+NETSURF_USE_LIBICONV_PLUG := YES
+
+NETSURF_USE_OPENSSL := YES
+NETSURF_USE_PNG := YES
+NETSURF_USE_NSSVG := YES
+
+# built by crossbuild/build-libs.sh
+NETSURF_USE_WEBP := YES
+
+# There is no libjxl in the MorphOS SDK
+NETSURF_USE_JPEGXL := NO
+
+NETSURF_USE_ROSPRITE := NO
+
+# Cache fetched objects on disc
+NETSURF_FS_BACKING_STORE := YES
+
+CFLAGS += -O2
+
+# Without -v or -V only show NetSurf's own problems. Most modern sites have
+# scripts that are too new for the JavaScript engine, and starting NetSurf from
+# a shell would fill it with their errors.
+NETSURF_BUILTIN_LOG_FILTER := "((level:WARNING && !cat:jserrors) && !func:browser_window_console_log)"

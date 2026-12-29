@@ -1,0 +1,66 @@
+NetSurf for MorphOS
+===================
+
+A port of the current NetSurf core with a new MUI interface. The outline of
+the interface follows the 2009 port by Ilkka Lehtoranta, the code is new since
+the interface between the NetSurf core and its frontends has changed entirely.
+
+This is made from a development version of NetSurf 3.14, not from a release.
+
+Requirements
+------------
+MorphOS with openssl3.library, which is needed for https, and MUI 4 or later.
+All other libraries used are part of the system: ttengine, iconv, jfif, png, z
+and expat (version 5 or later, for SVG images).
+
+Installation
+------------
+Copy the whole drawer to your disk and start NetSurf. Nothing is written
+outside of it apart from your downloads:
+
+  Conf/       settings (Choices), cookies, visited addresses, hotlist
+  Cache/      disk cache, may be deleted while NetSurf is not running
+  Resources/  style sheets, translations, certificates; needed to run
+
+Usage
+-----
+An address, search words or a file can be given on the command line, or a file
+from Ambient. "NetSurf -v" writes a log to the shell, "NetSurf -V file" to a
+file; please include one in bug reports. It is normal that PROGDIR:Conf/Choices
+is reported as missing until settings have been saved.
+
+Errors in the scripts of web sites are only shown in these logs. They are common
+on modern sites, which use a newer JavaScript than NetSurf supports.
+
+The right mouse button opens a context menu over pages. The middle button opens
+links in a new tab. Shift, Control and Alt modify mouse actions as they do in
+the other versions of NetSurf.
+
+JavaScript is switched off by default, as in all versions of NetSurf. See the
+Settings menu.
+
+Limitations
+-----------
+No JPEG XL images, because the SDK has no library for these. No printing and no
+PDF export. "Save complete" does not rewrite @import rules in style sheets,
+because the C library has no regular expressions. Of animated WebP images
+nothing is shown.
+
+Building
+--------
+NetSurf is free software under the GNU General Public License, version 2, see
+COPYING. The source of this version is in NetSurf-MorphOS-src.tar.gz, which
+should be available from where you got this archive.
+
+In a cross compiler environment with the MorphOS SDK in /gg, from the source
+directory of NetSurf:
+
+  frontends/morphos/crossbuild/build-libs.sh     support libraries, once
+  frontends/morphos/crossbuild/build.sh          the program
+  frontends/morphos/crossbuild/build.sh package  the drawer and archives of it
+  frontends/morphos/crossbuild/tests/run.sh      tests, run on the host
+  frontends/morphos/crossbuild/source.sh         an archive of the source
+
+The libraries are fetched from github.com and built next to the source
+directory. Set WORK to another directory for all of these to change that.
+crossbuild/versions lists the versions used.

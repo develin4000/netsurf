@@ -1,0 +1,21 @@
+diff --git a/bindings/xml/expat_xmlparser.c b/bindings/xml/expat_xmlparser.c
+index 3c642cc..0ecddf4 100644
+--- a/bindings/xml/expat_xmlparser.c
++++ b/bindings/xml/expat_xmlparser.c
+@@ -491,8 +491,16 @@ dom_xml_parser_create(const char *enc, const char *int_enc,
+ 	XML_SetParamEntityParsing(parser->parser,
+ 				  XML_PARAM_ENTITY_PARSING_NEVER);
+ 
++#ifndef __MORPHOS_SHAREDLIBS
+ 	XML_SetExternalEntityRefHandler(parser->parser,
+ 					expat_xmlparser_external_entity_ref_handler);
++#else
++	/* With this handler set, expat.library 9.0 failed to parse a document
++	 * with an external DTD; the reason is not known. Without a handler
++	 * external entities are skipped, and never loaded either.
++	 */
++	(void)expat_xmlparser_external_entity_ref_handler;
++#endif
+ 
+ 	XML_SetCommentHandler(parser->parser,
+ 			      expat_xmlparser_comment_handler);

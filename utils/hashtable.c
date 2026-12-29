@@ -360,6 +360,69 @@ const char *hash_get(struct hash_table *ht, const char *key)
 
 
 
+#ifdef __MORPHOS__
+
+/*
+ * The gz file functions of the SDK's libz.a pass a 64bit offset to lseek
+ * while the one in libnix takes 32bit, so gzopen() ends up at a random place
+ * in the file. Read it with stdio and unpack it from memory instead.
+ */
+/* exported interface documented in utils/hashtable.h */
+nserror hash_add_file(struct hash_table *ht, const char *path)
+{
+	nserror res;
+	FILE *fp;
+	uint8_t *data = NULL;
+	size_t size = 0;
+	size_t space = 0;
+	size_t got;
+
+	if (path == NULL) {
+		return NSERROR_BAD_PARAMETER;
+	}
+
+	fp = fopen(path, "rb");
+	if (fp == NULL) {
+		NSLOG(netsurf, INFO,
+		      "Unable to open file \"%.100s\": %s", path,
+		      strerror(errno));
+		return NSERROR_NOT_FOUND;
+	}
+
+	do {
+		if (size == space) {
+			uint8_t *grown = realloc(data, space + 32768);
+
+			if (grown == NULL) {
+				free(data);
+				fclose(fp);
+				return NSERROR_NOMEM;
+			}
+			data = grown;
+			space += 32768;
+		}
+		got = fread(data + size, 1, space - size, fp);
+		size += got;
+	} while (got > 0);
+
+	if (ferror(fp) || size < 2) {
+		NSLOG(netsurf, INFO, "Unable to read \"%.100s\", got %d bytes",
+		      path, (int)size);
+		res = NSERROR_INVALID;
+	} else {
+		NSLOG(netsurf, INFO, "read %d bytes, starting %02x %02x",
+		      (int)size, data[0], data[1]);
+		res = hash_add_inline(ht, data, size);
+	}
+
+	fclose(fp);
+	free(data);
+
+	return res;
+}
+
+#else
+
 /* exported interface documented in utils/hashtable.h */
 nserror hash_add_file(struct hash_table *ht, const char *path)
 {
@@ -394,6 +457,8 @@ nserror hash_add_file(struct hash_table *ht, const char *path)
 
 	return res;
 }
+
+#endif
 
 
 /* exported interface documented in utils/hashtable.h */
